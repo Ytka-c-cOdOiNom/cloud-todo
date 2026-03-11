@@ -19,7 +19,12 @@ jobs:
         run: cd backend && npm install
 
       - name: Run Tests
-        run: cd backend && npm test
+        run: |
+          cd backend
+          npm test
+        env:
+          API_KEY: my_super_secret_key_123
+          DATABASE_URL: postgresql://user:pass@localhost:5432/db
 
       - name: Build Docker Image
         run: |
