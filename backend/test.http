@@ -1,0 +1,17 @@
+### 1. Перевірка здоров'я (без ключа)
+GET http://localhost:3000/health
+
+### 2. Створення задачі (Потрібен ключ!)
+POST http://localhost:3000/api/tasks
+Content-Type: application/json
+X-API-Key: my_super_secret_key_123
+
+{
+  "title": "Мій перший таск",
+  "description": "Перевірка зв'язку з базою даних",
+  "priority": "HIGH"
+}
+
+### 3. Отримання списку задач
+GET http://localhost:3000/api/tasks
+X-API-Key: my_super_secret_key_123

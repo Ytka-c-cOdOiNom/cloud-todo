@@ -1,0 +1,29 @@
+services:
+  todo-db:
+    image: postgres:15-alpine
+    container_name: todo-db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: todo_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  todo-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: todo-backend
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://user:password@todo-db:5432/todo_db?schema=public"
+      API_KEY: "my_super_secret_key_123"
+      PORT: 3000
+    depends_on:
+      - todo-db
+
+volumes:
+  postgres_data:

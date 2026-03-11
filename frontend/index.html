@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Cloud ToDo Client</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+    <style>
+        .task-card { border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 8px; }
+        .HIGH { border-left: 5px solid red; }
+        .MEDIUM { border-left: 5px solid orange; }
+        .LOW { border-left: 5px solid green; }
+    </style>
+</head>
+<body>
+    <h1>📝 Мій ToDo список</h1>
+
+    <section>
+        <h3>Додати задачу</h3>
+        <input type="text" id="title" placeholder="Назва (мін. 3 символи)">
+        <select id="priority">
+            <option value="LOW">Низький</option>
+            <option value="MEDIUM" selected>Середній</option>
+            <option value="HIGH">Високий</option>
+        </select>
+        <button onclick="createTask()">Додати</button>
+    </section>
+
+    <hr>
+    <h3>Список задач</h3>
+    <div id="tasksList">Завантаження...</div>
+
+    <script>
+   const API_URL = 'http://localhost:3000/api/tasks';
+const API_KEY = 'my_super_secret_key_123';
+
+async function fetchTasks() {
+    try {
+        const res = await fetch(API_URL, { headers: { 'X-API-Key': API_KEY } });
+        const tasks = await res.json();
+        const container = document.getElementById('tasksList');
+        
+        container.innerHTML = tasks.length ? tasks.map(t => `
+            <div class="task-card ${t.priority}">
+                <strong>${t.title}</strong> [${t.status}]
+                <p>${t.description || ''}</p>
+                ${t.status !== 'DONE' ? `<button onclick="updateStatus('${t.id}', 'DONE')">✔ Виконано</button>` : ''}
+                <button onclick="deleteTask('${t.id}')">🗑</button>
+            </div>
+        `).join('') : 'Задач поки немає';
+    } catch (e) {
+        console.error("Помилка завантаження:", e);
+    }
+}
+
+async function createTask() {
+    const title = document.getElementById('title').value;
+    const priority = document.getElementById('priority').value;
+
+    const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
+        body: JSON.stringify({ title, priority })
+    });
+
+    if (!res.ok) {
+        const errorData = await res.json();
+        alert(`Помилка: ${errorData.message}`);
+        return;
+    }
+
+    document.getElementById('title').value = '';
+    fetchTasks();
+}
+
+async function updateStatus(id, newStatus) {
+    try {
+        const res = await fetch(`${API_URL}/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
+            body: JSON.stringify({ status: newStatus })
+        });
+
+        if (res.ok) {
+            fetchTasks(); 
+        } else {
+            const err = await res.json();
+            alert(`Не вдалося оновити: ${err.message}`);
+        }
+    } catch (e) {
+        alert("Помилка зв'язку з сервером");
+    }
+}
+
+async function deleteTask(id) {
+    if (!confirm('Видалити цю задачу?')) return;
+    await fetch(`${API_URL}/${id}`, { 
+        method: 'DELETE', 
+        headers: { 'X-API-Key': API_KEY } 
+    });
+    fetchTasks();
+}
+
+fetchTasks();
+    </script>
+</body>
+</html>
