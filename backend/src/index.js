@@ -9,7 +9,11 @@ const prisma = require('./lib/prisma');
 const app = express();
 app.use(express.json());
 const cors = require('cors');
-app.use(cors());
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'],
+  allowedHeaders: ['Content-Type', 'X-API-Key']
+}));
 
 // 1. Logging & Request ID
 app.use(loggingMiddleware);

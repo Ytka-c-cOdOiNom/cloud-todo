@@ -1,0 +1,96 @@
+openapi: 3.0.0
+info:
+  title: Cloud ToDo API
+  version: 1.0.0
+  description: API для керування задачами (MVP).
+servers:
+  - url: https://927awcm2xb.us-east-1.awsapprunner.com
+    description: Production Server (AWS App Runner)
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+          example: "Прибрати кімнату"
+        description:
+          type: string
+        status:
+          type: string
+          enum: [NEW, IN_PROGRESS, DONE]
+          example: "NEW"
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+          example: "MEDIUM"
+        createdAt:
+          type: string
+          format: date-time
+security:
+  - ApiKeyAuth: []
+paths:
+  /health:
+    get:
+      summary: Перевірка статусу сервера
+      security: []
+      responses:
+        '200':
+          description: Server is healthy
+  /api/tasks:
+    get:
+      summary: Отримати список задач
+      responses:
+        '200':
+          description: Список задач успішно отримано
+    post:
+      summary: Створити нову задачу
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                priority:
+                  type: string
+                  default: "MEDIUM"
+      responses:
+        '201':
+          description: Задачу створено
+        '400':
+          description: Помилка валідації
+  /api/tasks/{id}:
+    patch:
+      summary: Оновити статус або пріоритет задачі
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Задачу оновлено
+        '404':
+          description: Задачу не знайдено
