@@ -2,7 +2,7 @@
 
 Повнофункціональний хмарний застосунок для керування задачами, побудований за принципами Cloud-Native.
 
-## 🔗 Живі посилання (Live URLs)
+## 🔗 Живі посилання
 - **Frontend (CloudFront):** [https://dktrmdb2vll9b.cloudfront.net](https://dktrmdb2vll9b.cloudfront.net)
 - **API Endpoint (App Runner):** [https://927awcm2xb.us-east-1.awsapprunner.com/api/tasks](https://927awcm2xb.us-east-1.awsapprunner.com/api/tasks)
 
